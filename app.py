@@ -295,19 +295,20 @@ st.markdown("""
         color: #4b5d50 !important;
     }
 
-    /* Texto oscuro y legible dentro de los avisos de Streamlit */
+
+    /* Texto blanco dentro de los recuadros de notificación */
     div[data-testid="stAlert"] p,
     div[data-testid="stAlert"] span,
     div[data-testid="stAlert"] label,
     div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
     div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
-        color: #17251b !important;
+        color: #ffffff !important;
         opacity: 1 !important;
-        font-weight: 500;
+        font-weight: 600 !important;
     }
     div[data-testid="stAlert"] svg {
-        color: #263b2c !important;
-        fill: #263b2c !important;
+        color: #ffffff !important;
+        fill: #ffffff !important;
     }
     /* Asegurar contraste en los recuadros informativos personalizados */
     .help-note, .help-note strong {
