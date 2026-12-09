@@ -221,7 +221,7 @@ st.markdown("""
         margin: 0 0 .25rem 0;
     }
     .page-header p {
-        color: #68776d;
+        color: #3f5145;
         font-size: .96rem;
         margin: 0;
     }
@@ -235,7 +235,7 @@ st.markdown("""
         background: #e8f1e9;
         border-left: 4px solid #568267;
         border-radius: 4px;
-        color: #405c49;
+        color: #304b38;
         padding: .8rem 1rem;
         font-size: .9rem;
         margin: .9rem 0 1.1rem 0;
@@ -276,9 +276,23 @@ st.markdown("""
         border-top: 1px solid #dce5dc;
         margin-top: 2rem;
         padding-top: .9rem;
-        color: #718075;
+        color: #4b5d50;
         font-size: .82rem;
         text-align: center;
+    }
+    /* Mejor contraste para textos secundarios y campos */
+    .stApp, .stApp p, .stApp label, .stApp li,
+    div[data-testid="stCaptionContainer"], .stMarkdown,
+    div[data-testid="stTextArea"] label,
+    div[data-testid="stMetricLabel"] {
+        color: #26352d;
+    }
+    div[data-testid="stTextArea"] textarea::placeholder {
+        color: #59685e;
+        opacity: 1;
+    }
+    .stApp small, .stCaption, [data-testid="stCaptionContainer"] p {
+        color: #4b5d50 !important;
     }
 </style>
 """, unsafe_allow_html=True)
