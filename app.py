@@ -1,4 +1,3 @@
-
 import streamlit as st
 import tensorflow as tf
 import numpy as np
@@ -198,37 +197,122 @@ def generar_respuesta(departamento, categoria, prioridad):
 
 
 # Diseño de la aplicación
-st.title("🎧 HelpDesk AI")
-st.subheader("Enrutador Inteligente de Tickets")
+st.markdown("""
+<style>
+    .stApp {
+        background-color: #f5f6f8;
+    }
+    .block-container {
+        max-width: 1050px;
+        padding-top: 2.2rem;
+        padding-bottom: 2rem;
+    }
+    .page-header {
+        background: #ffffff;
+        border: 1px solid #e2e5e9;
+        border-radius: 8px;
+        padding: 1.35rem 1.6rem;
+        margin-bottom: 1.1rem;
+    }
+    .page-header h1 {
+        color: #202a35;
+        font-size: 1.8rem;
+        font-weight: 650;
+        margin: 0 0 .25rem 0;
+    }
+    .page-header p {
+        color: #687482;
+        font-size: .96rem;
+        margin: 0;
+    }
+    .section-heading {
+        color: #263442;
+        font-size: 1.12rem;
+        font-weight: 650;
+        margin: .15rem 0 .7rem 0;
+    }
+    .help-note {
+        background: #eef3f8;
+        border-left: 4px solid #59758f;
+        border-radius: 4px;
+        color: #405366;
+        padding: .8rem 1rem;
+        font-size: .9rem;
+        margin: .9rem 0 1.1rem 0;
+    }
+    div[data-testid="stMetric"] {
+        background: #ffffff;
+        border: 1px solid #e2e5e9;
+        border-radius: 7px;
+        padding: .85rem 1rem;
+    }
+    div[data-testid="stTextArea"] textarea {
+        background: #ffffff;
+        border: 1px solid #cbd2d9;
+        border-radius: 6px;
+        color: #202a35;
+    }
+    div.stButton > button {
+        background: #29465f;
+        color: #ffffff;
+        border: 1px solid #29465f;
+        border-radius: 5px;
+        padding: .55rem 1.1rem;
+        font-weight: 600;
+    }
+    div.stButton > button:hover {
+        background: #20394f;
+        border-color: #20394f;
+        color: #ffffff;
+    }
+    .result-panel {
+        background: #ffffff;
+        border: 1px solid #e2e5e9;
+        border-radius: 7px;
+        padding: 1rem 1.15rem;
+        margin: .55rem 0 1rem 0;
+    }
+    .footer-line {
+        border-top: 1px solid #e1e5e9;
+        margin-top: 2rem;
+        padding-top: .9rem;
+        color: #7a8490;
+        font-size: .82rem;
+        text-align: center;
+    }
+</style>
+""", unsafe_allow_html=True)
 
-st.write(
-    "Sistema de inteligencia artificial que analiza solicitudes "
-    "de clientes, identifica el departamento responsable y sugiere "
-    "una respuesta de atención."
+st.markdown("""
+<div class="page-header">
+    <h1>HelpDesk AI</h1>
+    <p>Mesa de ayuda · Clasificación y asignación de solicitudes de clientes</p>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown(
+    '<div class="help-note"><strong>Nota:</strong> El modelo fue entrenado con '
+    'el conjunto de datos BANKING77 en inglés. Para obtener mejores resultados, '
+    'ingrese la solicitud del cliente en inglés.</div>',
+    unsafe_allow_html=True
 )
 
-st.info(
-    "El clasificador fue entrenado con BANKING77 en inglés. "
-    "Para obtener mejores resultados, escribe el mensaje del cliente en inglés."
-)
+st.markdown('<div class="section-heading">Registrar solicitud</div>', unsafe_allow_html=True)
 
-st.divider()
+with st.container(border=True):
+    ticket = st.text_area(
+        "Mensaje del cliente",
+        placeholder="Example: My bank transfer is still pending...",
+        height=135,
+        label_visibility="visible"
+    )
+    analizar = st.button("Analizar solicitud", type="primary")
 
-st.markdown("### 📝 Registrar solicitud")
-
-ticket = st.text_area(
-    "Escribe el mensaje o problema del cliente:",
-    placeholder="Example: My bank transfer is still pending...",
-    height=150
-)
-
-if st.button("🔍 Analizar solicitud", type="primary"):
+if analizar:
     if not ticket.strip():
         st.warning("Por favor, escribe un mensaje antes de continuar.")
-
     else:
-        with st.spinner("La inteligencia artificial está analizando el mensaje..."):
-
+        with st.spinner("Analizando la solicitud..."):
             resultado = modelo.predict(
                 tf.constant([ticket.strip()], dtype=tf.string),
                 verbose=0
@@ -249,51 +333,45 @@ if st.button("🔍 Analizar solicitud", type="primary"):
 
         st.success("Análisis completado")
 
-        st.markdown("### 📊 Resultado del análisis")
-
+        st.markdown('<div class="section-heading">Resultado del análisis</div>', unsafe_allow_html=True)
         col1, col2, col3 = st.columns(3)
-
-        col1.metric("Departamento", departamento)
+        col1.metric("Departamento responsable", departamento)
         col2.metric("Prioridad", prioridad)
-        col3.metric("Confianza", f"{confianza:.2f}%")
+        col3.metric("Confianza del modelo", f"{confianza:.2f}%")
 
-        st.markdown("### 🧠 Clasificación de inteligencia artificial")
-        st.write("**Categoría identificada:**", categoria.replace("_", " ").title())
+        with st.container(border=True):
+            st.markdown("**Clasificación identificada**")
+            st.write(categoria.replace("_", " ").replace("?", "").title())
 
-        if confianza < 35:
-            st.warning(
-                "La confianza del modelo es baja. "
-                "Se recomienda que un agente revise manualmente el ticket."
+            if confianza < 35:
+                st.warning(
+                    "La confianza del modelo es baja. "
+                    "Se recomienda que un agente revise manualmente el ticket."
+                )
+            elif confianza < 60:
+                st.info(
+                    "La predicción requiere revisión del agente antes "
+                    "de tomar una decisión."
+                )
+            else:
+                st.success("El modelo presenta una confianza superior al 60%.")
+
+        st.markdown('<div class="section-heading">Respuesta sugerida</div>', unsafe_allow_html=True)
+        with st.container(border=True):
+            st.text_area(
+                "Texto para revisar antes de enviar al cliente",
+                value=respuesta,
+                height=145,
+                disabled=True
             )
-        elif confianza < 60:
-            st.info(
-                "La predicción requiere revisión del agente antes "
-                "de tomar una decisión."
+            st.caption(
+                "La clasificación y la respuesta son sugerencias automáticas. "
+                "Un agente debe verificar la información antes de enviarla."
             )
-        else:
-            st.success("El modelo presenta una confianza superior al 60%.")
 
-        st.markdown("### 💬 Respuesta sugerida para el cliente")
-
-        st.text_area(
-            "Respuesta generada:",
-            value=respuesta,
-            height=160
-        )
-
-        st.caption(
-            "La clasificación y la respuesta son sugerencias automáticas. "
-            "Un agente debe verificar la información antes de enviarla."
-        )
-
-st.divider()
-
-st.markdown(
-    "### ☁️ HelpDesk AI | Servicio de Inteligencia Artificial en la Nube"
-)
-
-st.caption(
-    "Modelo entrenado en Google Colab | "
-    "Datos de Hugging Face | "
-    "Aplicación desarrollada con Streamlit"
-)
+st.markdown("""
+<div class="footer-line">
+    HelpDesk AI · Servicio de inteligencia artificial en la nube<br>
+    Modelo entrenado en Google Colab · Datos de Hugging Face · Aplicación desarrollada con Streamlit
+</div>
+""", unsafe_allow_html=True)
