@@ -252,6 +252,12 @@ st.markdown("""
         border-radius: 6px;
         color: #26352d;
     }
+    /* Texto negro en el cuadro de respuesta sugerida, aunque esté deshabilitado */
+    div[data-testid="stTextArea"] textarea:disabled {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        opacity: 1 !important;
+    }
     div.stButton > button {
         background: #376b4c;
         color: #ffffff;
