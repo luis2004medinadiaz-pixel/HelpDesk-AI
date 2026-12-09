@@ -17,7 +17,7 @@ Sistema de inteligencia artificial para clasificar solicitudes de atención al c
 - Google Colab
 
 ## Aplicación web
-Enlace de despliegue: PENDIENTE
+Enlace de despliegue: https://tickets-ai.streamlit.app
 
 ## Entrenamiento
 Modelo entrenado con el conjunto de datos BANKING77.
