@@ -1,0 +1,299 @@
+
+import streamlit as st
+import tensorflow as tf
+import numpy as np
+
+# Configuración de la página
+st.set_page_config(
+    page_title="HelpDesk AI",
+    page_icon="🎧",
+    layout="wide"
+)
+
+# Categorías del modelo en el orden original
+nombres_clases = [
+    "activate_my_card", "age_limit", "apple_pay_or_google_pay",
+    "atm_support", "automatic_top_up",
+    "balance_not_updated_after_bank_transfer",
+    "balance_not_updated_after_cheque_or_cash_deposit",
+    "beneficiary_not_allowed", "cancel_transfer", "card_about_to_expire",
+    "card_acceptance", "card_arrival", "card_delivery_estimate",
+    "card_linking", "card_not_working", "card_payment_fee_charged",
+    "card_payment_not_recognised", "card_payment_wrong_exchange_rate",
+    "card_swallowed", "cash_withdrawal_charge",
+    "cash_withdrawal_not_recognised", "change_pin", "compromised_card",
+    "contactless_not_working", "country_support", "declined_card_payment",
+    "declined_cash_withdrawal", "declined_transfer",
+    "direct_debit_payment_not_recognised", "disposable_card_limits",
+    "edit_personal_details", "exchange_charge", "exchange_rate",
+    "exchange_via_app", "extra_charge_on_statement", "failed_transfer",
+    "fiat_currency_support", "get_disposable_virtual_card",
+    "get_physical_card", "getting_spare_card", "getting_virtual_card",
+    "lost_or_stolen_card", "lost_or_stolen_phone", "order_physical_card",
+    "passcode_forgotten", "pending_card_payment",
+    "pending_cash_withdrawal", "pending_top_up", "pending_transfer",
+    "pin_blocked", "receiving_money", "Refund_not_showing_up",
+    "request_refund", "reverted_card_payment?",
+    "supported_cards_and_currencies", "terminate_account",
+    "top_up_by_bank_transfer_charge", "top_up_by_card_charge",
+    "top_up_by_cash_or_cheque", "top_up_failed", "top_up_limits",
+    "top_up_reverted", "topping_up_by_card",
+    "transaction_charged_twice", "transfer_fee_charged",
+    "transfer_into_account", "transfer_not_received_by_recipient",
+    "transfer_timing", "unable_to_verify_identity",
+    "verify_my_identity", "verify_source_of_funds", "verify_top_up",
+    "virtual_card_not_working", "visa_or_mastercard",
+    "why_verify_identity", "wrong_amount_of_cash_received",
+    "wrong_exchange_rate_for_cash_withdrawal"
+]
+
+# Departamentos responsables
+departamentos = {
+    "Facturación": [
+        "card_payment_fee_charged", "cash_withdrawal_charge",
+        "exchange_charge", "extra_charge_on_statement",
+        "top_up_by_bank_transfer_charge", "top_up_by_card_charge",
+        "transaction_charged_twice", "transfer_fee_charged"
+    ],
+    "Soporte Técnico": [
+        "card_not_working", "contactless_not_working",
+        "card_swallowed", "atm_support", "card_linking",
+        "virtual_card_not_working", "apple_pay_or_google_pay",
+        "passcode_forgotten", "pin_blocked", "change_pin",
+        "lost_or_stolen_phone"
+    ],
+    "Transferencias": [
+        "pending_transfer", "failed_transfer", "cancel_transfer",
+        "declined_transfer", "transfer_timing",
+        "transfer_into_account", "transfer_not_received_by_recipient",
+        "receiving_money", "beneficiary_not_allowed",
+        "balance_not_updated_after_bank_transfer"
+    ],
+    "Tarjetas": [
+        "activate_my_card", "card_about_to_expire", "card_acceptance",
+        "card_arrival", "card_delivery_estimate", "get_physical_card",
+        "order_physical_card", "getting_spare_card",
+        "getting_virtual_card", "get_disposable_virtual_card",
+        "lost_or_stolen_card", "compromised_card",
+        "declined_card_payment", "card_payment_not_recognised",
+        "pending_card_payment", "card_swallowed", "visa_or_mastercard",
+        "supported_cards_and_currencies", "disposable_card_limits",
+        "country_support"
+    ],
+    "Depósitos y Retiros": [
+        "cash_withdrawal_not_recognised", "declined_cash_withdrawal",
+        "pending_cash_withdrawal", "top_up_failed", "pending_top_up",
+        "top_up_reverted", "top_up_limits", "topping_up_by_card",
+        "top_up_by_cash_or_cheque", "automatic_top_up",
+        "balance_not_updated_after_cheque_or_cash_deposit",
+        "wrong_amount_of_cash_received"
+    ],
+    "Seguridad y Verificación": [
+        "unable_to_verify_identity", "verify_my_identity",
+        "verify_source_of_funds", "verify_top_up",
+        "why_verify_identity"
+    ],
+    "Atención al Cliente": [
+        "age_limit", "edit_personal_details", "terminate_account",
+        "exchange_rate", "exchange_via_app", "fiat_currency_support",
+        "wrong_exchange_rate_for_cash_withdrawal",
+        "card_payment_wrong_exchange_rate", "Refund_not_showing_up",
+        "request_refund", "reverted_card_payment?"
+    ]
+}
+
+# Categorías que requieren atención prioritaria
+categorias_urgentes = [
+    "lost_or_stolen_card",
+    "compromised_card",
+    "lost_or_stolen_phone",
+    "card_payment_not_recognised",
+    "cash_withdrawal_not_recognised",
+    "transaction_charged_twice",
+    "direct_debit_payment_not_recognised",
+    "pin_blocked"
+]
+
+# Cargar el modelo
+@st.cache_resource
+def cargar_modelo():
+    return tf.keras.models.load_model("modelo.keras")
+
+try:
+    modelo = cargar_modelo()
+except Exception as e:
+    st.error("No se pudo cargar el modelo. Verifica el archivo modelo.keras.")
+    st.code(str(e))
+    st.stop()
+
+# Funciones de clasificación
+def obtener_departamento(categoria):
+    for departamento, categorias in departamentos.items():
+        if categoria in categorias:
+            return departamento
+    return "Atención al Cliente"
+
+
+def obtener_prioridad(categoria):
+    if categoria in categorias_urgentes:
+        return "Alta"
+    elif categoria in [
+        "pending_transfer", "failed_transfer",
+        "declined_transfer", "pending_card_payment",
+        "pending_top_up", "request_refund",
+        "Refund_not_showing_up", "top_up_failed",
+        "balance_not_updated_after_bank_transfer"
+    ]:
+        return "Media"
+    return "Baja"
+
+
+def generar_respuesta(departamento, categoria, prioridad):
+    respuestas = {
+        "Facturación":
+            "Gracias por informarnos sobre este inconveniente. "
+            "Nuestro departamento de facturación revisará los cargos "
+            "de su cuenta y verificará si existe algún cobro incorrecto.",
+
+        "Soporte Técnico":
+            "Gracias por comunicarse con nosotros. "
+            "Nuestro equipo de soporte técnico revisará el problema "
+            "y le ayudará a recuperar el funcionamiento de su servicio.",
+
+        "Transferencias":
+            "Hemos recibido su solicitud. Nuestro departamento de "
+            "transferencias revisará el movimiento y verificará su estado "
+            "para brindarle una solución.",
+
+        "Tarjetas":
+            "Nuestro departamento de tarjetas revisará su solicitud "
+            "y le indicará los pasos necesarios para solucionar "
+            "el inconveniente con su tarjeta.",
+
+        "Depósitos y Retiros":
+            "Nuestro equipo revisará el depósito o retiro reportado "
+            "para comprobar el movimiento y determinar qué solución corresponde.",
+
+        "Seguridad y Verificación":
+            "Nuestro departamento de seguridad revisará su caso "
+            "y le orientará sobre los pasos necesarios para completar "
+            "la verificación de su cuenta.",
+
+        "Atención al Cliente":
+            "Gracias por contactarnos. Nuestro equipo de atención "
+            "al cliente revisará su solicitud y le brindará la información necesaria."
+    }
+
+    respuesta = respuestas[departamento]
+
+    if prioridad == "Alta":
+        respuesta += (
+            "\n\nSu caso requiere atención prioritaria. "
+            "Si reporta una tarjeta o dispositivo perdido, "
+            "utilice inmediatamente los canales oficiales de su banco "
+            "para bloquearlos."
+        )
+
+    return respuesta
+
+
+# Diseño de la aplicación
+st.title("🎧 HelpDesk AI")
+st.subheader("Enrutador Inteligente de Tickets")
+
+st.write(
+    "Sistema de inteligencia artificial que analiza solicitudes "
+    "de clientes, identifica el departamento responsable y sugiere "
+    "una respuesta de atención."
+)
+
+st.info(
+    "El clasificador fue entrenado con BANKING77 en inglés. "
+    "Para obtener mejores resultados, escribe el mensaje del cliente en inglés."
+)
+
+st.divider()
+
+st.markdown("### 📝 Registrar solicitud")
+
+ticket = st.text_area(
+    "Escribe el mensaje o problema del cliente:",
+    placeholder="Example: My bank transfer is still pending...",
+    height=150
+)
+
+if st.button("🔍 Analizar solicitud", type="primary"):
+    if not ticket.strip():
+        st.warning("Por favor, escribe un mensaje antes de continuar.")
+
+    else:
+        with st.spinner("La inteligencia artificial está analizando el mensaje..."):
+
+            resultado = modelo.predict(
+                tf.constant([ticket.strip()], dtype=tf.string),
+                verbose=0
+            )
+
+            indice = int(np.argmax(resultado[0]))
+            confianza = float(resultado[0][indice]) * 100
+
+            categoria = nombres_clases[indice]
+            departamento = obtener_departamento(categoria)
+            prioridad = obtener_prioridad(categoria)
+
+            respuesta = generar_respuesta(
+                departamento,
+                categoria,
+                prioridad
+            )
+
+        st.success("Análisis completado")
+
+        st.markdown("### 📊 Resultado del análisis")
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric("Departamento", departamento)
+        col2.metric("Prioridad", prioridad)
+        col3.metric("Confianza", f"{confianza:.2f}%")
+
+        st.markdown("### 🧠 Clasificación de inteligencia artificial")
+        st.write("**Categoría identificada:**", categoria.replace("_", " ").title())
+
+        if confianza < 35:
+            st.warning(
+                "La confianza del modelo es baja. "
+                "Se recomienda que un agente revise manualmente el ticket."
+            )
+        elif confianza < 60:
+            st.info(
+                "La predicción requiere revisión del agente antes "
+                "de tomar una decisión."
+            )
+        else:
+            st.success("El modelo presenta una confianza superior al 60%.")
+
+        st.markdown("### 💬 Respuesta sugerida para el cliente")
+
+        st.text_area(
+            "Respuesta generada:",
+            value=respuesta,
+            height=160
+        )
+
+        st.caption(
+            "La clasificación y la respuesta son sugerencias automáticas. "
+            "Un agente debe verificar la información antes de enviarla."
+        )
+
+st.divider()
+
+st.markdown(
+    "### ☁️ HelpDesk AI | Servicio de Inteligencia Artificial en la Nube"
+)
+
+st.caption(
+    "Modelo entrenado en Google Colab | "
+    "Datos de Hugging Face | "
+    "Aplicación desarrollada con Streamlit"
+)
