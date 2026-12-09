@@ -294,6 +294,31 @@ st.markdown("""
     .stApp small, .stCaption, [data-testid="stCaptionContainer"] p {
         color: #4b5d50 !important;
     }
+
+    /* Texto oscuro y legible dentro de los avisos de Streamlit */
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span,
+    div[data-testid="stAlert"] label,
+    div[data-testid="stAlert"] [data-testid="stMarkdownContainer"],
+    div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
+        color: #17251b !important;
+        opacity: 1 !important;
+        font-weight: 500;
+    }
+    div[data-testid="stAlert"] svg {
+        color: #263b2c !important;
+        fill: #263b2c !important;
+    }
+    /* Asegurar contraste en los recuadros informativos personalizados */
+    .help-note, .help-note strong {
+        color: #203b29 !important;
+    }
+    /* Texto de resultados y valores */
+    div[data-testid="stMetric"] [data-testid="stMetricValue"],
+    div[data-testid="stMetric"] [data-testid="stMetricLabel"] {
+        color: #203329 !important;
+        opacity: 1 !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
