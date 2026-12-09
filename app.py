@@ -200,7 +200,7 @@ def generar_respuesta(departamento, categoria, prioridad):
 st.markdown("""
 <style>
     .stApp {
-        background-color: #f5f6f8;
+        background-color: #f3f6f2;
     }
     .block-container {
         max-width: 1050px;
@@ -209,74 +209,74 @@ st.markdown("""
     }
     .page-header {
         background: #ffffff;
-        border: 1px solid #e2e5e9;
+        border: 1px solid #dce5dc;
         border-radius: 8px;
         padding: 1.35rem 1.6rem;
         margin-bottom: 1.1rem;
     }
     .page-header h1 {
-        color: #202a35;
+        color: #26352d;
         font-size: 1.8rem;
         font-weight: 650;
         margin: 0 0 .25rem 0;
     }
     .page-header p {
-        color: #687482;
+        color: #68776d;
         font-size: .96rem;
         margin: 0;
     }
     .section-heading {
-        color: #263442;
+        color: #294536;
         font-size: 1.12rem;
         font-weight: 650;
         margin: .15rem 0 .7rem 0;
     }
     .help-note {
-        background: #eef3f8;
-        border-left: 4px solid #59758f;
+        background: #e8f1e9;
+        border-left: 4px solid #568267;
         border-radius: 4px;
-        color: #405366;
+        color: #405c49;
         padding: .8rem 1rem;
         font-size: .9rem;
         margin: .9rem 0 1.1rem 0;
     }
     div[data-testid="stMetric"] {
         background: #ffffff;
-        border: 1px solid #e2e5e9;
+        border: 1px solid #dce5dc;
         border-radius: 7px;
         padding: .85rem 1rem;
     }
     div[data-testid="stTextArea"] textarea {
         background: #ffffff;
-        border: 1px solid #cbd2d9;
+        border: 1px solid #c8d6ca;
         border-radius: 6px;
-        color: #202a35;
+        color: #26352d;
     }
     div.stButton > button {
-        background: #29465f;
+        background: #376b4c;
         color: #ffffff;
-        border: 1px solid #29465f;
+        border: 1px solid #376b4c;
         border-radius: 5px;
         padding: .55rem 1.1rem;
         font-weight: 600;
     }
     div.stButton > button:hover {
-        background: #20394f;
-        border-color: #20394f;
+        background: #2b563d;
+        border-color: #2b563d;
         color: #ffffff;
     }
     .result-panel {
         background: #ffffff;
-        border: 1px solid #e2e5e9;
+        border: 1px solid #dce5dc;
         border-radius: 7px;
         padding: 1rem 1.15rem;
         margin: .55rem 0 1rem 0;
     }
     .footer-line {
-        border-top: 1px solid #e1e5e9;
+        border-top: 1px solid #dce5dc;
         margin-top: 2rem;
         padding-top: .9rem;
-        color: #7a8490;
+        color: #718075;
         font-size: .82rem;
         text-align: center;
     }
